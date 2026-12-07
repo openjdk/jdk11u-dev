@@ -29,13 +29,15 @@
  * @modules java.base/sun.security.x509
  *          java.base/sun.security.util
  * @library /javax/net/ssl/templates
- *          /test/lib
+ *          /test/lib ../../../../java/security/testlibrary
+ * @build CertificateBuilder
  * @run main/othervm MD5NotAllowedInTLS13CertificateSignature
  */
 
 import static jdk.test.lib.Asserts.assertEquals;
 import static jdk.test.lib.Asserts.assertTrue;
 import static jdk.test.lib.Utils.runAndCheckException;
+import static jdk.test.lib.Utils.nextLong;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -56,8 +58,8 @@ import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.TrustManagerFactory;
-import jdk.test.lib.security.CertificateBuilder;
 import jdk.test.lib.security.SecurityUtils;
+import sun.security.testlibrary.CertificateBuilder;
 import sun.security.x509.AuthorityKeyIdentifierExtension;
 import sun.security.x509.GeneralName;
 import sun.security.x509.GeneralNames;
@@ -196,7 +198,7 @@ public class MD5NotAllowedInTLS13CertificateSignature extends
                 "O=Some-Org, L=Some-City, ST=Some-State, C=US"));
         gns.add(name);
         BigInteger serialNumber = BigInteger.valueOf(
-                random.nextLong(1000000) + 1);
+                nextLong(random, 1000000) + 1);
         return customCertificateBuilder(
                 "O=Some-Org, L=Some-City, ST=Some-State, C=US",
                 caKeys.getPublic(), caKeys.getPublic())
@@ -219,7 +221,7 @@ public class MD5NotAllowedInTLS13CertificateSignature extends
                         Date.from(Instant.now().minus(1, ChronoUnit.HOURS)))
                 .setNotAfter(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)))
                 .setSerialNumber(
-                        BigInteger.valueOf(random.nextLong(1000000) + 1))
+                        BigInteger.valueOf(nextLong(random, 1000000) + 1))
                 .addSubjectKeyIdExt(publicKey)
                 .addAuthorityKeyIdExt(caKey);
         builder.addKeyUsageExt(
